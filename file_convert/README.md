@@ -1,30 +1,29 @@
-# Universal Document Converter
+# File Converter
 
-Công cụ chuyển đổi định dạng tài liệu viết bằng Python, sử dụng LibreOffice và Pandoc.
+Công cụ chuyển đổi định dạng tài liệu viết bằng Python, sử dụng LibreOffice và ReportLab.
 
 ---
 
 ## Định dạng hỗ trợ
 
-| Nguồn        | Đích           |
-|--------------|----------------|
-| PDF          | DOCX, TXT, MD  |
-| DOCX         | PDF            |
-| PPT / PPTX   | PDF            |
-| PDF          | PPT / PPTX     |
-| XLSX         | PDF            |
-| PDF          | XLSX           |
-| TXT          | PDF, MD        |
-| MD           | PDF, TXT       |
+| Nguồn       | Đích   | Công cụ         |
+|-------------|--------|-----------------|
+| PPT / PPTX  | PDF    | LibreOffice     |
+| DOC         | PDF    | LibreOffice     |
+| PDF         | PPTX   | LibreOffice     |
+| PDF         | DOCX   | pdf2docx        |
+| MD          | PDF    | ReportLab       |
+| TXT         | PDF    | ReportLab       |
+| TXT         | MD     | built-in        |
 
 ---
 
 ## Yêu cầu hệ thống
 
-- Windows 10/11
+- Windows 10/11 (hoặc Linux / macOS)
 - Python 3.10+
-- LibreOffice (dùng cho DOCX, PPT, PPTX, XLSX)
-- Pandoc (dùng cho MD ↔ PDF)
+- LibreOffice — dùng cho PPT/DOC → PDF và PDF → PPTX
+- Font **Fira Code** — dùng để render PDF từ MD và TXT
 
 ---
 
@@ -36,7 +35,7 @@ Công cụ chuyển đổi định dạng tài liệu viết bằng Python, sử
 python --version
 ```
 
-Yêu cầu tối thiểu: Python 3.10. Ví dụ kết quả: `Python 3.13.7`
+Yêu cầu tối thiểu Python 3.10. Ví dụ kết quả: `Python 3.13.7`
 
 ---
 
@@ -58,8 +57,6 @@ where python
 
 ### 3. Cài thư viện tự động
 
-Dùng script `install_librarys.py` để cài toàn bộ thư viện Python cần thiết trong một lệnh:
-
 ```powershell
 python install_librarys.py --install
 ```
@@ -70,15 +67,16 @@ Hoặc dùng cờ ngắn:
 python install_librarys.py -i
 ```
 
-Script sẽ tự động thực hiện các bước sau:
+Script tự động thực hiện:
 
 1. Kiểm tra phiên bản Python (yêu cầu ≥ 3.10)
 2. Nâng cấp pip lên phiên bản mới nhất
-3. Cài `pypdf` và `reportlab`
-4. Kiểm tra LibreOffice và Pandoc có trong PATH chưa
-5. Xác minh import các thư viện vừa cài
+3. Cài `pdf2docx` và `reportlab`
+4. Kiểm tra LibreOffice có trong PATH chưa
+5. Kiểm tra font Fira Code có trên máy chưa
+6. Xác minh import các thư viện vừa cài
 
-> **Ghi chú:** Script chỉ cài thư viện Python tự động. LibreOffice và Pandoc vẫn cần cài thủ công theo hướng dẫn bên dưới.
+> **Ghi chú:** Script chỉ cài thư viện Python tự động. LibreOffice và Fira Code vẫn cần cài thủ công theo hướng dẫn bên dưới.
 
 ---
 
@@ -108,17 +106,16 @@ soffice --version
 
 ---
 
-### 5. Cài Pandoc
+### 5. Cài font Fira Code
 
 ```powershell
-winget install JohnMacFarlane.Pandoc
+winget install tonsky.FiraCode
 ```
 
-Kiểm tra:
+Hoặc tải thủ công tại https://github.com/tonsky/FiraCode/releases,
+giải nén rồi double-click từng file `.ttf` → **Install**.
 
-```powershell
-pandoc --version
-```
+Font được dùng để render PDF từ file MD và TXT.
 
 ---
 
@@ -128,7 +125,7 @@ pandoc --version
 python --version
 pip --version
 soffice --version
-pandoc --version
+python install_librarys.py -i
 ```
 
 ---
@@ -137,14 +134,14 @@ pandoc --version
 
 ```
 project/
-├── convert.py
+├── converter.py
 ├── install_librarys.py
 ├── README.md
 └── documents/
-    ├── report.docx
+    ├── report.doc
     ├── slide.pptx
-    ├── data.xlsx
-    └── note.md
+    ├── note.txt
+    └── readme.md
 ```
 
 ---
@@ -154,30 +151,27 @@ project/
 ### Cú pháp chung
 
 ```powershell
-python convert.py -f <file_đầu_vào> -d <định_dạng_đích>
+python converter.py -f <file_đầu_vào> -d <định_dạng_đích>
 ```
 
 ### Ví dụ chuyển đổi
 
 | Lệnh | Mô tả |
 |------|-------|
-| `python convert.py -f report.docx -d pdf` | DOCX → PDF |
-| `python convert.py -f report.pdf -d docx` | PDF → DOCX |
-| `python convert.py -f slide.ppt -d pdf` | PPT → PDF |
-| `python convert.py -f slide.pptx -d pdf` | PPTX → PDF |
-| `python convert.py -f data.xlsx -d pdf` | XLSX → PDF |
-| `python convert.py -f report.pdf -d txt` | PDF → TXT |
-| `python convert.py -f note.txt -d pdf` | TXT → PDF |
-| `python convert.py -f note.txt -d md` | TXT → MD |
-| `python convert.py -f README.md -d txt` | MD → TXT |
-| `python convert.py -f README.md -d pdf` | MD → PDF |
-| `python convert.py -f report.pdf -d md` | PDF → MD |
+| `python converter.py -f slide.ppt  -d pdf`  | PPT → PDF   |
+| `python converter.py -f slide.pptx -d pdf`  | PPTX → PDF  |
+| `python converter.py -f report.doc -d pdf`  | DOC → PDF   |
+| `python converter.py -f deck.pdf   -d pptx` | PDF → PPTX  |
+| `python converter.py -f doc.pdf    -d docx` | PDF → DOCX  |
+| `python converter.py -f readme.md  -d pdf`  | MD → PDF    |
+| `python converter.py -f note.txt   -d pdf`  | TXT → PDF   |
+| `python converter.py -f note.txt   -d md`   | TXT → MD    |
 
 ### Chuyển nhiều file cùng lúc
 
 ```powershell
-python convert.py -f a.docx b.docx c.docx -d pdf
-python convert.py -f a.pdf b.pdf c.pdf -d txt
+python converter.py -f a.pptx b.pptx c.pptx -d pdf
+python converter.py -f a.txt  b.txt         -d md
 ```
 
 ---
@@ -186,9 +180,10 @@ python convert.py -f a.pdf b.pdf c.pdf -d txt
 
 | Lỗi | Nguyên nhân | Cách khắc phục |
 |-----|-------------|----------------|
-| `pandoc is not recognized` | Pandoc chưa cài hoặc chưa có trong PATH | Chạy `winget install JohnMacFarlane.Pandoc`, mở terminal mới |
-| `soffice is not recognized` | LibreOffice chưa được thêm vào PATH | Thêm `C:\Program Files\LibreOffice\program` vào PATH, mở terminal mới |
+| `soffice is not recognized` | LibreOffice chưa có trong PATH | Thêm `C:\Program Files\LibreOffice\program` vào PATH, mở terminal mới |
 | `ModuleNotFoundError` | Thư viện Python chưa cài | Chạy `python install_librarys.py -i` |
+| `[-] Không hỗ trợ: X -> Y` | Cặp định dạng không được hỗ trợ | Xem bảng định dạng hỗ trợ ở trên |
+| Ký tự bị hiển thị thành ô vuông trong PDF | Font Fira Code chưa cài | Chạy `winget install tonsky.FiraCode` |
 
 ---
 
@@ -196,14 +191,14 @@ python convert.py -f a.pdf b.pdf c.pdf -d txt
 
 ```powershell
 # Cập nhật
-pip install --upgrade pypdf reportlab
+pip install --upgrade pdf2docx reportlab
 
 # Gỡ cài đặt
-pip uninstall pypdf reportlab
+pip uninstall pdf2docx reportlab
 ```
 
 ---
 
 ## Tác giả
 
-Project học tập Python — tự động chuyển đổi định dạng tài liệu bằng Python + LibreOffice + Pandoc.
+Project học tập Python — tự động chuyển đổi định dạng tài liệu bằng Python + LibreOffice + ReportLab.

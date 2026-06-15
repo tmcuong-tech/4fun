@@ -1,5 +1,5 @@
 """
-install_librarys.py — Tự động cài đặt các thư viện cần thiết cho convert.py
+install_librarys.py — Tự động cài đặt các thư viện cần thiết cho converter.py
 
 Cách dùng:
     python install_librarys.py -i
@@ -13,11 +13,12 @@ from pathlib import Path
 
 
 # ─────────────────────────────────────────
-# Danh sách thư viện Python cần cài
+# Thư viện Python cần cài
+# (khớp với import trong converter.py)
 # ─────────────────────────────────────────
 PYTHON_PACKAGES = [
-    "pypdf",
-    "reportlab",
+    "pdf2docx",    # pdf  -> docx
+    "reportlab",   # txt  -> pdf, md -> pdf
 ]
 
 # ─────────────────────────────────────────
@@ -27,16 +28,24 @@ EXTERNAL_TOOLS = [
     {
         "name": "LibreOffice (soffice)",
         "command": ["soffice", "--version"],
+        "required_for": "ppt/pptx → pdf, doc → pdf, pdf → ppt",
         "install_hint": (
             "Cài bằng: winget install TheDocumentFoundation.LibreOffice\n"
             "Sau đó thêm vào PATH: C:\\Program Files\\LibreOffice\\program"
         ),
     },
-    {
-        "name": "Pandoc",
-        "command": ["pandoc", "--version"],
-        "install_hint": "Cài bằng: winget install JohnMacFarlane.Pandoc",
-    },
+]
+
+# ─────────────────────────────────────────
+# Font cần kiểm tra (Fira Code)
+# ─────────────────────────────────────────
+FIRA_CANDIDATES = [
+    r"C:\Windows\Fonts\FiraCode-Regular.ttf",
+    str(Path.home() / "AppData/Local/Microsoft/Windows/Fonts/FiraCode-Regular.ttf"),
+    "/usr/share/fonts/truetype/firacode/FiraCode-Regular.ttf",
+    "/usr/share/fonts/firacode/FiraCode-Regular.ttf",
+    str(Path.home() / "Library/Fonts/FiraCode-Regular.ttf"),
+    "/Library/Fonts/FiraCode-Regular.ttf",
 ]
 
 
@@ -44,9 +53,9 @@ EXTERNAL_TOOLS = [
 # Helpers
 # ─────────────────────────────────────────
 def print_header(text: str):
-    print(f"\n{'=' * 50}")
+    print(f"\n{'=' * 52}")
     print(f"  {text}")
-    print(f"{'=' * 50}")
+    print(f"{'=' * 52}")
 
 
 def print_step(text: str):
@@ -77,8 +86,8 @@ def check_python_version():
 
     if major < 3 or (major == 3 and minor < 10):
         print_err(
-            f"Python {version_str} — Yêu cầu tối thiểu Python 3.10. "
-            "Vui lòng nâng cấp tại https://www.python.org/downloads/"
+            f"Python {version_str} — Yêu cầu tối thiểu Python 3.10.\n"
+            "  Vui lòng nâng cấp tại https://www.python.org/downloads/"
         )
         sys.exit(1)
 
@@ -100,8 +109,9 @@ def upgrade_pip():
     if result.returncode == 0:
         print_ok("pip đã được cập nhật.")
     else:
-        print_warn("Không thể nâng cấp pip. Tiếp tục với phiên bản hiện tại.")
-        print(result.stderr.strip())
+        print_warn("Không thể nâng cấp pip — tiếp tục với phiên bản hiện tại.")
+        if result.stderr.strip():
+            print(f"  {result.stderr.strip()}")
 
 
 # ─────────────────────────────────────────
@@ -123,13 +133,14 @@ def install_python_packages():
             print_ok(f"{package} — đã cài đặt.")
         else:
             print_err(f"{package} — cài đặt thất bại.")
-            print(result.stderr.strip())
+            if result.stderr.strip():
+                print(f"  {result.stderr.strip()}")
             failed.append(package)
 
     if failed:
         print_warn(
-            f"\nCác thư viện sau chưa cài được: {', '.join(failed)}\n"
-            f"Thử cài thủ công: pip install {' '.join(failed)}"
+            f"Các thư viện sau chưa cài được: {', '.join(failed)}\n"
+            f"  Thử cài thủ công: pip install {' '.join(failed)}"
         )
     else:
         print_ok("Tất cả thư viện Python đã được cài đặt thành công.")
@@ -139,7 +150,7 @@ def install_python_packages():
 # Kiểm tra công cụ ngoài
 # ─────────────────────────────────────────
 def check_external_tools():
-    print_step("Kiểm tra công cụ ngoài (LibreOffice, Pandoc)...")
+    print_step("Kiểm tra công cụ ngoài...")
 
     all_ok = True
 
@@ -153,7 +164,6 @@ def check_external_tools():
             )
 
             if result.returncode == 0:
-                # Lấy dòng đầu tiên của output làm version string
                 version_line = (result.stdout or result.stderr).splitlines()[0]
                 print_ok(f"{tool['name']} — {version_line.strip()}")
             else:
@@ -161,14 +171,34 @@ def check_external_tools():
 
         except (FileNotFoundError, subprocess.TimeoutExpired):
             print_warn(f"{tool['name']} — không tìm thấy.")
+            print(f"           Cần cho: {tool['required_for']}")
             for line in tool["install_hint"].splitlines():
                 print(f"           {line}")
             all_ok = False
 
     if not all_ok:
         print(
-            "\n  Ghi chú: Sau khi cài LibreOffice hoặc Pandoc,\n"
-            "  hãy mở terminal mới rồi chạy lại script để kiểm tra."
+            "\n  Ghi chú: Sau khi cài LibreOffice, hãy mở terminal mới\n"
+            "  rồi chạy lại script để kiểm tra."
+        )
+
+
+# ─────────────────────────────────────────
+# Kiểm tra font Fira Code
+# ─────────────────────────────────────────
+def check_fira_code():
+    print_step("Kiểm tra font Fira Code...")
+
+    found = next((p for p in FIRA_CANDIDATES if Path(p).exists()), None)
+
+    if found:
+        print_ok(f"Fira Code — tìm thấy tại: {found}")
+    else:
+        print_warn("Fira Code — không tìm thấy.")
+        print(
+            "           Tải tại: https://github.com/tonsky/FiraCode/releases\n"
+            "           Giải nén rồi double-click từng file .ttf → Install.\n"
+            "           (hoặc: winget install tonsky.FiraCode)"
         )
 
 
@@ -179,7 +209,7 @@ def verify_imports():
     print_step("Xác minh import thư viện...")
 
     checks = {
-        "pypdf": "from pypdf import PdfReader",
+        "pdf2docx":  "from pdf2docx import Converter",
         "reportlab": "from reportlab.pdfgen import canvas",
     }
 
@@ -201,7 +231,7 @@ def verify_imports():
 # ─────────────────────────────────────────
 def main():
     parser = argparse.ArgumentParser(
-        description="Cài đặt tự động các thư viện cần thiết cho convert.py",
+        description="Cài đặt tự động các thư viện cần thiết cho converter.py",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Ví dụ:\n"
@@ -213,7 +243,7 @@ def main():
     parser.add_argument(
         "-i", "--install",
         action="store_true",
-        help="Cài đặt tất cả thư viện cần thiết",
+        help="Cài đặt tất cả thư viện và kiểm tra môi trường",
     )
 
     args = parser.parse_args()
@@ -222,12 +252,13 @@ def main():
         parser.print_help()
         sys.exit(0)
 
-    print_header("Universal Document Converter — Cài đặt môi trường")
+    print_header("File Converter — Cài đặt môi trường")
 
     check_python_version()
     upgrade_pip()
     install_python_packages()
     check_external_tools()
+    check_fira_code()
     success = verify_imports()
 
     print_header("Hoàn tất")
@@ -235,9 +266,15 @@ def main():
     if success:
         print(
             "\n  Môi trường Python đã sẵn sàng.\n"
-            "  Dùng convert.py để bắt đầu chuyểuyển đổi tài liệu.\n"
-            "\n  Ví dụ:\n"
-            "    python convert.py -f report.docx -d pdf\n"
+            "  Dùng converter.py để bắt đầu chuyển đổi tài liệu.\n"
+            "\n  Các luồng hỗ trợ:\n"
+            "    python converter.py -f slide.pptx  -d pdf\n"
+            "    python converter.py -f report.doc  -d pdf\n"
+            "    python converter.py -f notes.txt   -d md\n"
+            "    python converter.py -f notes.txt   -d pdf\n"
+            "    python converter.py -f deck.pdf    -d pptx\n"
+            "    python converter.py -f doc.pdf     -d docx\n"
+            "    python converter.py -f readme.md   -d pdf\n"
         )
     else:
         print(
