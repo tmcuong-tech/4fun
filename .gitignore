@@ -1,0 +1,10 @@
+# Virtual Environment
+env/
+env/*
+env/**/*
+
+# Hoặc đơn giản hơn
+env
+
+# Nếu muốn bỏ qua tất cả file .env
+*env
