@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập Facebook</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ===== CONTAINER ===== */
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== LOGIN BOX ===== */
+        .login-box {
+            background: white;
+            padding: 40px 30px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        /* ===== HEADER ===== */
+        .login-header h1 {
+            color: #1877f2;
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .login-header p {
+            color: #606770;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ===== FORM ===== */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #dddfe2;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f7fafc;
+        }
+
+        .form-group input:focus {
+            border-color: #1877f2;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #a0aec0;
+        }
+
+        .form-group .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+            color: #a0aec0;
+            transition: color 0.3s;
+        }
+
+        .form-group .toggle-password:hover {
+            color: #4a5568;
+        }
+
+        /* ===== OPTIONS ===== */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #606770;
+            margin: 4px 0 8px;
+        }
+
+        .form-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .form-options input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1877f2;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: #1877f2;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .forgot-link:hover {
+            color: #166fe5;
+            text-decoration: underline;
+        }
+
+        /* ===== BUTTONS ===== */
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #1877f2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 4px;
+        }
+
+        .login-btn:hover {
+            background: #166fe5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(24, 119, 242, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-btn .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        .login-btn.loading .spinner {
+            display: block;
+        }
+
+        .login-btn.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== DIVIDER ===== */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0 16px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #dadde1;
+        }
+
+        .divider span {
+            padding: 0 16px;
+            color: #90949c;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* ===== CREATE BUTTON ===== */
+        .create-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #42b72a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .create-btn:hover {
+            background: #36a420;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(66, 183, 42, 0.3);
+        }
+
+        /* ===== FOOTER ===== */
+        .login-footer {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #737373;
+        }
+
+        .login-footer a {
+            color: #737373;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .login-footer a:hover {
+            color: #1877f2;
+            text-decoration: underline;
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+            margin-bottom: 16px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification.error {
+            display: block;
+            background: #fff5f5;
+            color: #e53e3e;
+            border: 1px solid #fed7d7;
+        }
+
+        .notification.success {
+            display: block;
+            background: #f0fff4;
+            color: #38a169;
+            border: 1px solid #c6f6d5;
+        }
+
+        .notification.warning {
+            display: block;
+            background: #fffff0;
+            color: #d69e2e;
+            border: 1px solid #fefcbf;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 24px 16px;
+            }
+
+            .login-header h1 {
+                font-size: 32px;
+            }
+
+            .form-options {
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+        }
+
+        /* ===== DARK MODE TOGGLE ===== */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(20deg);
+            border-color: #1877f2;
+        }
+
+        body.dark-mode {
+            background: #18191a;
+        }
+
+        body.dark-mode .login-box {
+            background: #242526;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        body.dark-mode .login-header h1 {
+            color: #1877f2;
+        }
+
+        body.dark-mode .login-header p {
+            color: #b0b3b8;
+        }
+
+        body.dark-mode .form-group input {
+            background: #3a3b3c;
+            border-color: #3a3b3c;
+            color: #e4e6eb;
+        }
+
+        body.dark-mode .form-group input::placeholder {
+            color: #8a8d91;
+        }
+
+        body.dark-mode .form-group input:focus {
+            background: #3a3b3c;
+            border-color: #1877f2;
+        }
+
+        body.dark-mode .form-options {
+            color: #b0b3b8;
+        }
+
+        body.dark-mode .login-footer {
+            color: #8a8d91;
+        }
+
+        body.dark-mode .login-footer a {
+            color: #8a8d91;
+        }
+
+        body.dark-mode .login-footer a:hover {
+            color: #1877f2;
+        }
+
+        body.dark-mode .theme-toggle {
+            background: #242526;
+            border-color: #3a3b3c;
+            color: #e4e6eb;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="Chuyển đổi giao diện">
+        🌙
+    </button>
+
+    <!-- Main Container -->
+    <div class="login-container">
+        <div class="login-box">
+            <!-- Header -->
+            <div class="login-header">
+                <h1>facebook</h1>
+                <p>Kết nối với bạn bè và thế giới</p>
+            </div>
+
+            <!-- Notification -->
+            <div id="notification" class="notification"></div>
+
+            <!-- Login Form -->
+            <form action="/login" method="post" class="login-form" id="loginForm">
+                <div class="form-group">
+                    <input type="text" id="email" name="email" placeholder="Email hoặc số điện thoại" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <input type="password" id="password" name="password" placeholder="Mật khẩu" required autocomplete="current-password">
+                    <button type="button" class="toggle-password" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
+                        👁️
+                    </button>
+                </div>
+
+                <div class="form-options">
+                    <label>
+                        <input type="checkbox" name="remember" id="rememberMe">
+                        Ghi nhớ đăng nhập
+                    </label>
+                    <a href="#" class="forgot-link" onclick="showNotification('Chức năng đang được phát triển', 'warning')">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span class="btn-text">Đăng nhập</span>
+                    <span class="spinner"></span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider">
+                <span>hoặc</span>
+            </div>
+
+            <!-- Create Account -->
+            <a href="#" class="create-btn" onclick="showNotification('Chức năng đang được phát triển', 'warning')">Tạo tài khoản mới</a>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <a href="#">Trang chủ</a>
+                <a href="#">Bảo mật</a>
+                <a href="#">Điều khoản</a>
+                <a href="#">Cookie</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ============================================================
+        // 1. TOGGLE PASSWORD VISIBILITY
+        // ============================================================
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.toggle-password');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        // ============================================================
+        // 2. HANDLE LOGIN
+        // ============================================================
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            // Validate
+            if (!email || !password) {
+                showNotification('⚠️ Vui lòng nhập đầy đủ thông tin!', 'warning');
+                return;
+            }
+
+            // Show loading
+            const btn = document.getElementById('loginBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            // Submit form
+            setTimeout(() => {
+                this.submit();
+            }, 500);
+        });
+
+        // ============================================================
+        // 3. NOTIFICATION SYSTEM
+        // ============================================================
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+
+            // Auto hide after 5 seconds
+            clearTimeout(notification.timeout);
+            notification.timeout = setTimeout(() => {
+                notification.className = 'notification';
+                notification.textContent = '';
+            }, 5000);
+        }
+
+        // ============================================================
+        // 4. THEME TOGGLE (Dark/Light)
+        // ============================================================
+        function toggleTheme() {
+            const body = document.body;
+            const themeBtn = document.querySelector('.theme-toggle');
+
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                themeBtn.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeBtn.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+
+        // ============================================================
+        // 5. KEYBOARD SHORTCUTS
+        // ============================================================
+        document.addEventListener('keydown', function(e) {
+            // Press Escape to clear notification
+            if (e.key === 'Escape') {
+                const notification = document.getElementById('notification');
+                notification.className = 'notification';
+                notification.textContent = '';
+            }
+
+            // Press Ctrl+Shift+D to toggle dark mode
+            if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+                e.preventDefault();
+                toggleTheme();
+            }
+        });
+
+        // ============================================================
+        // 6. AUTO FOCUS
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('email').focus();
+        });
+
+        // ============================================================
+        // 7. CONSOLE WARNING
+        // ============================================================
+        console.warn('⚠️  ĐÂY LÀ TRANG ĐĂNG NHẬP GIẢ MẠO DÀNH CHO MỤC ĐÍCH GIÁO DỤC!');
+        console.warn('⚠️  KHÔNG NHẬP THÔNG TIN THẬT VÀO TRANG NÀY!');
+        console.log('📌 Thông tin chi tiết: https://github.com/yourusername/phishing-simulation');
+    </script>
+
+</body>
+</html>

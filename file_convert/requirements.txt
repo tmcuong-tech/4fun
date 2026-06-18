@@ -1,0 +1,16 @@
+# ============================================================
+# REQUIREMENTS FOR FILE CONVERTER SCRIPT
+# ============================================================
+
+# Core dependencies for file conversion
+pdf2docx>=0.5.8
+reportlab>=4.2.0
+
+# Optional: For better text processing
+# chardet>=5.0.0  # Auto-detect file encoding
+# markdown>=3.5.0  # For MD processing
+
+# ============================================================
+# INSTALLATION:
+#   pip install -r requirements.txt
+# ============================================================
