@@ -11,7 +11,7 @@ class Config:
     """Cấu hình ứng dụng"""
     
     # Server
-    VERSION = "2.0.0"
+    VERSION = "2.1.0"
     HOST = "0.0.0.0"
     PORT = 5000
     DEBUG = True
@@ -27,6 +27,12 @@ class Config:
     # URLs
     REDIRECT_URL = "https://www.facebook.com"
     AUTO_OPEN_BROWSER = True
+    
+    # ===== URL MASKING =====
+    USE_MASKING = False  # Bật/tắt URL Masking
+    PROXY_LOGIN = False  # Bật/tắt proxy cho login
+    REAL_SERVER_URL = "https://akjvcbnvalnvao.com"  # Server thật của bạn
+    MASK_DOMAIN = "https://facebook.com"  # Domain muốn hiển thị
     
     # Notifications
     ENABLE_NOTIFICATIONS = False
