@@ -1,0 +1,10 @@
+# video2text.py
+faster-whisper
+tqdm
+
+# video_downloader.py
+yt-dlp
+
+# file_converter.py
+pdf2docx
+reportlab
