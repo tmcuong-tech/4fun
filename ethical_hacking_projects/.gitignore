@@ -35,5 +35,5 @@ network_scanner/*.json
 Thumbs.db
 
 network_scanner/utils/__pycache__/
-.network_scanner/utils/__pycache__/
-network_scanner/utils/__pycache__/*
+network_scanner/utils/__pycache__/
+network_scanner/utils/__pycache__/
