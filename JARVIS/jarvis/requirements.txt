@@ -1,6 +1,0 @@
-pyttsx3
-SpeechRecognition
-pyaudio
-opencv-python
-requests
-wikipedia
