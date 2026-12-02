@@ -1,4 +1,0 @@
-# Network Scanner
-#
-# This project currently uses only Python standard library modules.
-# No third-party packages are required.
